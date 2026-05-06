@@ -21,11 +21,24 @@ bun lint       # Run ESLint
 - **Tailwind CSS v4** — CSS-first config via `app/globals.css` using `@theme inline {}`. No `tailwind.config.*` file.
 - **Bun** — use `bun` for all package management and script execution (not npm/yarn/pnpm).
 
+## Key environment variables
+
+```env
+NEXT_PUBLIC_SITE_URL=https://loterum.com.br   # canonical URL for SEO/metadata
+NEXT_PUBLIC_ADSENSE_ID=ca-pub-XXXXX           # enables Google AdSense (optional)
+```
+
 ## Architecture
 
 See `doc/architecture.md` for the full diagram. Short version:
 
 ```
+modules/
+  games/    Game catalogue, generation, balance rules
+  results/  Historical results from Caixa API (server-only adapter)
+  ads/      AdSense slot config
+  seo/      Metadata helpers
+
 modules/<context>/
   domain/         Pure business types and rules — no framework imports
   application/    Use cases
@@ -38,9 +51,13 @@ components/
   layout/         Header, Footer
 
 app/
-  layout.tsx      Root layout
-  page.tsx        Home (SSG, server component)
-  [game]/page.tsx Per-game page (SSG via generateStaticParams, params is a Promise)
+  layout.tsx               Root layout
+  page.tsx                 Home (SSG, server component)
+  [game]/page.tsx          Per-game page (ISR revalidate=3600, params is a Promise)
+  api/results/[game]/      Route Handler — proxies Caixa API, solves CORS
+
+components/
+  results/LastDrawResult   Server Component — renders last draw from Caixa
 ```
 
 **Dependency rule**: Presentation → Application → Domain. Infrastructure → Domain.
@@ -60,6 +77,7 @@ Never import from `modules/*/domain/` or `modules/*/application/` directly — a
 |---|---|
 | `doc/architecture.md` | Full architecture, rendering strategy, data flow |
 | `doc/games.md` | Game data reference, domain model, official colors |
+| `doc/results.md` | Caixa API integration, caching, error handling |
 | `doc/seo.md` | SEO features, sitemap, robots.txt recipes |
 | `doc/ads.md` | Step-by-step AdSense activation |
 

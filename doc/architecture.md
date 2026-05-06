@@ -18,7 +18,17 @@ loterum/
 
 ---
 
-## Module structure
+## Modules
+
+```
+modules/
+  games/    Lottery game catalogue, number generation, balance rules
+  results/  Historical draw results from the Caixa API
+  ads/      Google AdSense slot configuration
+  seo/      Metadata and JSON-LD helpers
+```
+
+## Module structure (pattern)
 
 Each module follows a three-layer Clean Architecture:
 

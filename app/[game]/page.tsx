@@ -1,14 +1,22 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findGame, listGames } from '@/modules/games';
+import { getLatestResult } from '@/modules/results';
 import { gameMetadata } from '@/modules/seo/metadata';
 import { GameGenerator } from '@/components/games/GameGenerator';
+import { LastDrawResult } from '@/components/results/LastDrawResult';
 import { AdSlot } from '@/components/ads/AdSlot';
 import Link from 'next/link';
 
 interface PageProps {
   params: Promise<{ game: string }>;
 }
+
+/**
+ * Revalidate every hour so the last draw result stays fresh.
+ * Pages are still pre-built at deploy time (ISR, not fully dynamic).
+ */
+export const revalidate = 3600;
 
 /** Pre-generates static routes for all known games at build time */
 export function generateStaticParams() {
@@ -27,6 +35,9 @@ export default async function GamePage({ params }: PageProps) {
   const game = findGame(slug);
 
   if (!game) notFound();
+
+  // Fetch last draw result in parallel — page still renders if this fails
+  const latestResult = await getLatestResult(game.id);
 
   const basePriceFormatted = `a partir de R$ ${(game.pricePerBetCents / 100).toFixed(2).replace('.', ',')}`;
   const pickRangeText =
@@ -85,6 +96,9 @@ export default async function GamePage({ params }: PageProps) {
           </div>
         ))}
       </section>
+
+      {/* Last draw result */}
+      <LastDrawResult result={latestResult} game={game} />
 
       {/* Generator */}
       <section className="bg-white rounded-2xl border border-zinc-100 p-6 shadow-sm flex flex-col gap-4">
