@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Loterum 🍀
 
-## Getting Started
+Gerador de números da sorte para as principais loterias da Caixa Econômica Federal.
+Rápido, gratuito e sem cadastro.
 
-First, run the development server:
+## Jogos suportados
+
+| Jogo | Números | Pool | Sorteios |
+|---|---|---|---|
+| Mega-Sena | 6 | 1–60 | Qua / Sáb |
+| Lotofácil | 15 | 1–25 | Seg–Sáb |
+| Quina | 5 | 1–80 | Seg–Sáb |
+| Dupla Sena | 6 | 1–50 | Ter / Qui / Sáb (2 sorteios) |
+| Lotomania | 50 | 0–99 | Seg / Qua / Sex |
+
+## Início rápido
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# URL canônica do site (usada em metadata e canonical links)
+NEXT_PUBLIC_SITE_URL=https://loterum.com.br
 
-## Learn More
+# ID do Google AdSense (deixe vazio para desabilitar anúncios)
+NEXT_PUBLIC_ADSENSE_ID=ca-pub-XXXXXXXXXXXXXXXXX
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Build para produção
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+bun build
+bun start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estrutura do projeto
 
-## Deploy on Vercel
+```
+app/              Next.js App Router (páginas e layouts)
+components/       Componentes React reutilizáveis
+  games/          NumberBall, TicketDisplay, GameCard, GameGenerator
+  ads/            AdSlot (Google AdSense)
+  layout/         Header, Footer
+modules/          Lógica de negócio por contexto
+  games/          Domínio, use cases e registry dos jogos
+  ads/            Configuração de slots de anúncio
+  seo/            Helpers de metadata e JSON-LD
+doc/              Documentação técnica detalhada
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Documentação técnica
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`doc/architecture.md`](doc/architecture.md) — Arquitetura, camadas e fluxo de dados
+- [`doc/games.md`](doc/games.md) — Referência dos jogos e modelo de domínio
+- [`doc/seo.md`](doc/seo.md) — SEO, sitemap, robots.txt
+- [`doc/ads.md`](doc/ads.md) — Ativação do Google AdSense
+
+## Adicionando um novo jogo
+
+Adicione uma entrada ao array em `modules/games/infrastructure/game-registry.ts`.
+A rota estática, o card na home e o metadata são gerados automaticamente.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) — App Router, SSG
+- [React 19](https://react.dev) — Server & Client Components
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [TypeScript](https://typescriptlang.org)
+- [Bun](https://bun.sh)
+
+---
+
+> Este site não possui vínculo com a Caixa Econômica Federal. Jogue com responsabilidade.
